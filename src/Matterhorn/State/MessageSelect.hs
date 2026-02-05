@@ -145,9 +145,12 @@ openSelectedMessageInEditor which =
 fillSelectedGap :: Lens' ChatState (MessageInterface n i)
                 -> MH ()
 fillSelectedGap which = do
-    cId <- use (which.miChannelId)
-    withSelectedMessage which $ \msg ->
-        when (isGap msg) $ asyncFetchMessagesForGap cId msg
+    mcId <- use (which.miChannelId)
+    case mcId of
+        Nothing -> return ()
+        Just cId ->
+            withSelectedMessage which $ \msg ->
+                when (isGap msg) $ asyncFetchMessagesForGap cId msg
 
 copyPostLink :: TeamId
              -> Lens' ChatState (MessageInterface n i)

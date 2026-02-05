@@ -71,7 +71,8 @@ toLastRunState cs tId =
                  , _lrsSelectedChannelId = cs^.csCurrentChannelId(tId)
                  , _lrsOpenThread = do
                      ti <- cs^.csTeam(tId).tsThreadInterface
-                     return (ti^.miChannelId, ti^.miRootPostId)
+                     cId <- ti^.miChannelId
+                     return (cId, ti^.miRootPostId)
                  }
 
 lastRunStateFileMode :: P.FileMode

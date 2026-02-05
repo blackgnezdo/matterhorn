@@ -1290,7 +1290,7 @@ data TeamState =
               , _tsUserListWindow :: ListWindowState UserInfo UserSearchScope
               -- ^ The state of the user list window.
               , _tsChannelListWindow :: ListWindowState Channel ChannelSearchScope
-              -- ^ The state of the user list window.
+              -- ^ The state of the channel list window.
               , _tsNotifyPrefs :: Maybe (Form ChannelNotifyProps MHEvent Name)
               -- ^ A form for editing the notification preferences for
               -- the current channel. This is set when entering
@@ -2249,7 +2249,7 @@ withThreadInterface :: TeamId -> ChannelId -> MH () -> MH ()
 withThreadInterface tId cId act = do
     mCid <- preuse (maybeThreadInterface(tId)._Just.miChannelId)
     case mCid of
-        Just i | i == cId -> act
+        Just i | i == Just cId -> act
         _ -> return ()
 
 threadInterfaceDeleteWhere :: TeamId -> ChannelId -> (Message -> Bool) -> MH ()

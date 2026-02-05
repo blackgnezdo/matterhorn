@@ -217,16 +217,20 @@ drawThreadWindow st tId = withDefAttr threadAttr body
         ti = unsafeThreadInterface(tId)
 
         hs = getHighlightSet st tId
-        cId = st^.ti.miChannelId
+        mcId = st^.ti.miChannelId
 
-        titleText = case st^?csChannel(cId) of
-            Nothing -> "Thread"
-            Just chan ->
-                let prefix = case chan^.ccInfo.cdType of
-                        Group -> "Thread with "
-                        Direct -> "Thread with "
-                        _ -> "Thread in "
-                in prefix <> mkChannelName st (chan^.ccInfo)
+        titleText = case mcId of
+            Nothing ->
+                ""
+            Just cId ->
+                case st^?csChannel(cId) of
+                    Nothing -> "Thread"
+                    Just chan ->
+                        let prefix = case chan^.ccInfo.cdType of
+                                Group -> "Thread with "
+                                Direct -> "Thread with "
+                                _ -> "Thread in "
+                        in prefix <> mkChannelName st (chan^.ccInfo)
 
         title = renderText' Nothing "" hs Nothing titleText
         focused = st^.csTeam(tId).tsMessageInterfaceFocus == FocusThread

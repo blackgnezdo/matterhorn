@@ -58,8 +58,10 @@ data MessageInterface n i =
                      , _miRootPostId :: !i
                      -- ^ The root post ID if these messages belong to a
                      -- thread.
-                     , _miChannelId :: !ChannelId
+                     , _miChannelId :: !(Maybe ChannelId)
                      -- ^ The channel that these messages belong to.
+                     -- 'Just' if all of the messages in the interface
+                     -- are from the same channel; 'Nothing' otherwise.
                      , _miMode :: !MessageInterfaceMode
                      -- ^ The mode of the interface.
                      , _miTarget :: !MessageInterfaceTarget

@@ -54,7 +54,7 @@ updateMessageFlag pId f = do
               -- is the one that the post is in.
               mTi <- preuse (threadInterface(tId))
               case mTi of
-                  Just ti | ti^.miChannelId == cId ->
+                  Just ti | ti^.miChannelId == Just cId ->
                       threadInterface(tId).miMessages.traversed.filtered isTargetMessage.mFlagged .= f
                   _ -> return ()
 

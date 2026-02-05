@@ -519,13 +519,16 @@ cancelAutocompleteOrReplyOrEdit which = do
 replyToLatestMessage :: Lens' ChatState (MessageInterface n i) -> MH ()
 replyToLatestMessage which = do
     msgs <- use (which.miMessages)
-    cId <- use (which.miChannelId)
-    case findLatestUserMessage isReplyable msgs of
-      Just msg | isReplyable msg ->
-          do rootMsg <- getReplyRootMessage msg
-             invalidateChannelRenderingCache cId
-             which.miEditor.esEditMode .= Replying rootMsg (fromJust $ rootMsg^.mOriginalPost)
-      _ -> return ()
+    mcId <- use (which.miChannelId)
+    case mcId of
+        Nothing -> return ()
+        Just cId ->
+            case findLatestUserMessage isReplyable msgs of
+              Just msg | isReplyable msg ->
+                  do rootMsg <- getReplyRootMessage msg
+                     invalidateChannelRenderingCache cId
+                     which.miEditor.esEditMode .= Replying rootMsg (fromJust $ rootMsg^.mOriginalPost)
+              _ -> return ()
 
 data Direction = Forwards | Backwards
 

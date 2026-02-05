@@ -38,10 +38,13 @@ startTopicUrlSelect :: TeamId
                     -> MH ()
 startTopicUrlSelect tId which = do
     baseUrl <- getServerBaseUrl tId
-    cId <- use (which.miChannelId)
-    withChannel cId $ \ch -> do
-        let urls = V.fromList $ findTopicUrls baseUrl $ ch^.ccInfo.cdHeader
-        startUrlSelect which urls
+    mcId <- use (which.miChannelId)
+    case mcId of
+        Nothing -> return ()
+        Just cId ->
+            withChannel cId $ \ch -> do
+                let urls = V.fromList $ findTopicUrls baseUrl $ ch^.ccInfo.cdHeader
+                startUrlSelect which urls
 
 startUrlSelect :: Lens' ChatState (MessageInterface n i)
                -> V.Vector LinkChoice

@@ -872,18 +872,21 @@ inputHistoryForward which = do
 
 loadHistoryEntryToEditor :: Lens' ChatState (MessageInterface n i) -> Int -> MH Bool
 loadHistoryEntryToEditor which idx = do
-    cId <- use (which.miChannelId)
-    inputHistory <- use csInputHistory
-    case getHistoryEntry cId idx inputHistory of
+    mcId <- use (which.miChannelId)
+    case mcId of
         Nothing -> return False
-        Just entry -> do
-            let eLines = T.lines entry
-                mv = if length eLines == 1 then gotoEOL else id
-            which.miEditor.esEditor.editContentsL .= (mv $ textZipper eLines Nothing)
-            cfg <- use (csResources.crConfiguration)
-            when (configShowMessagePreview cfg) $
-                invalidateChannelRenderingCache cId
-            return True
+        Just cId -> do
+            inputHistory <- use csInputHistory
+            case getHistoryEntry cId idx inputHistory of
+                Nothing -> return False
+                Just entry -> do
+                    let eLines = T.lines entry
+                        mv = if length eLines == 1 then gotoEOL else id
+                    which.miEditor.esEditor.editContentsL .= (mv $ textZipper eLines Nothing)
+                    cfg <- use (csResources.crConfiguration)
+                    when (configShowMessagePreview cfg) $
+                        invalidateChannelRenderingCache cId
+                    return True
 
 inputHistoryBackward :: Lens' ChatState (MessageInterface n i) -> MH ()
 inputHistoryBackward which = do
